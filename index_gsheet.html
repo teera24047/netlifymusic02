@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>ฟอร์มขอเพลง • Song Request</title>
+<meta content="#5a67ff" name="theme-color"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&amp;family=Poppins:wght@300;400;600&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root{
+      --bg1:#5a67ff;
+      --bg2:#ff7eb3;
+      --bg3:#5ed7ff;
+      --card-bg:rgba(255,255,255,.14);
+      --card-stroke:rgba(255,255,255,.25);
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.8);
+      --accent:#ffd166;
+      --primary:#6ee7b7;
+      --danger:#ff6b6b;
+      --btn:#7c3aed;
+      --btn-hover:#6d28d9;
+      --input-bg:rgba(255,255,255,.9);
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Noto Sans Thai","Poppins",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue","Noto Sans",Arial,"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+      color:var(--text);
+      background: radial-gradient(1250px 900px at 10% 10%, var(--bg1) 0%, transparent 60%),
+                  radial-gradient(1000px 800px at 90% 20%, var(--bg2) 0%, transparent 60%),
+                  radial-gradient(1200px 900px at 50% 100%, var(--bg3) 0%, transparent 65%),
+                  linear-gradient(120deg, #1f1c2c, #2e2a68 60%, #1b1a38);
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      overflow-x:hidden;
+    }
+
+    /* animated subtle bubbles */
+    .bubble{
+      position:fixed;
+      border-radius:50%;
+      filter:blur(40px);
+      opacity:.25;
+      animation:float 20s ease-in-out infinite;
+      pointer-events:none;
+      z-index:-1;
+    }
+    .b1{width:360px;height:360px;background:#8b5cf6;top:5%;left:2%; animation-delay:0s}
+    .b2{width:300px;height:300px;background:#f59e0b;bottom:8%;left:6%; animation-delay:2s}
+    .b3{width:420px;height:420px;background:#22d3ee;top:10%;right:4%; animation-delay:4s}
+    @keyframes float{
+      0%,100%{transform:translateY(0) translateX(0)}
+      50%{transform:translateY(-18px) translateX(8px)}
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background:var(--card-bg);
+      border:1px solid var(--card-stroke);
+      border-radius:var(--radius);
+      padding:28px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover{ transform:translateY(-2px); box-shadow:0 16px 40px rgba(0,0,0,.35) }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .logo{
+      width:52px;height:52px;border-radius:14px;
+      background:linear-gradient(135deg,var(--primary),#60a5fa);
+      display:grid;place-items:center;
+      box-shadow:0 10px 18px rgba(0,0,0,.25);
+      flex:0 0 52px;
+    }
+    .logo svg{width:30px;height:30px}
+    header h1{
+      font-size:clamp(20px, 3vw, 28px);
+      line-height:1.2;
+      margin:0;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    header p{
+      margin:2px 0 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      margin-top:10px;
+    }
+
+    .form-group{ position:relative; }
+    label{
+      display:block;
+      font-weight:600;
+      margin:0 0 8px 2px;
+      font-size:15px;
+    }
+    .hint{
+      display:block;
+      margin:6px 2px 0 2px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .input{
+      width:100%;
+      padding:14px 14px 14px 46px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.35);
+      background:var(--input-bg);
+      color:#111;
+      font-size:16px;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+    }
+    .input:focus{
+      border-color:#6366f1;
+      box-shadow:0 0 0 4px rgba(99,102,241,.25);
+    }
+    .icon{
+      position:absolute;left:12px;top:50%;transform:translateY(-50%);
+      width:22px;height:22px;opacity:.7;
+    }
+    .counter{
+      position:absolute;right:10px;bottom:10px;
+      font-size:12px;color:#555;opacity:.8;
+    }
+
+    .actions{
+      margin-top:12px;
+      display:flex;gap:12px;align-items:center;
+    }
+    button{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius:12px;
+      padding:14px 18px;
+      font-weight:700;
+      letter-spacing:.2px;
+      font-size:16px;
+      transition:transform .08s ease, background .2s ease, box-shadow .2s ease, opacity .2s ease;
+      width:100%;
+      color:white;
+      background:linear-gradient(135deg,var(--btn), #3b82f6);
+      box-shadow:0 10px 18px rgba(59,130,246,.35);
+    }
+    button:hover{ filter:saturate(1.05); transform:translateY(-1px) }
+    button:active{ transform:translateY(0) scale(.995) }
+    button:disabled{ opacity:.6; cursor:not-allowed }
+
+    .subtle{
+      background:transparent;
+      color:var(--text);
+      border:1px dashed rgba(255,255,255,.45);
+      box-shadow:none;
+      width:auto;
+      padding:10px 14px;
+    }
+
+    .meta{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .meta .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.28);
+    }
+
+    /* success state */
+    .success{
+      display:none;
+      text-align:center;
+      padding:28px;
+      border-radius:var(--radius);
+      background:rgba(16,185,129,.18);
+      border:1px solid rgba(16,185,129,.35);
+      box-shadow:var(--shadow);
+      animation:fadeIn .35s ease both;
+    }
+    .success h2{ margin:0 0 6px 0; font-size:24px }
+    .success p{ margin:0; color:var(--muted) }
+
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(6px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    footer{
+      margin-top:16px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    .sr-only{
+      position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+    }
+  </style>
+</head>
+<body>
+<div class="bubble b1"></div>
+<div class="bubble b2"></div>
+<div class="bubble b3"></div>
+<main class="card" role="main">
+<header>
+<div aria-hidden="true" class="logo">
+<svg aria-hidden="true" fill="none" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 8.5C4 5.462 6.462 3 9.5 3c1.63 0 3.09.747 4.05 1.914A5.5 5.5 0 0 1 20 10.25c0 3.038-2.462 5.5-5.5 5.5H9.5A3.5 3.5 0 1 1 9.5 8h5" stroke="#111" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+<div>
+<h1>ฟอร์มขอเพลง</h1>
+<p>ใส่รายชื่อเพลงที่อยากฟังในแต่ละช่วงเวลา ทุกคำขอจะถูกส่งไปยัง Google Forms</p>
+</div>
+<p style="margin:6px 0 0;color:rgba(255,255,255,.85);font-size:12px">หมายเหตุ: โปรดแทนที่ SCRIPT_URL ด้วยลิงก์ Web App ของ Google Apps Script ที่คุณ deploy</p></header>
+<form action="SCRIPT_URL" id="songRequestForm" method="POST" novalidate="">
+<div class="grid">
+<div class="form-group">
+<label for="requester_name">👤 ชื่อผู้ขอเพลง</label>
+<svg class="icon" fill="none" viewbox="0 0 24 24">
+<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 
+             1.79-4 4 1.79 4 4 4Zm0 2c-3.33 0-6 2.67-6 
+             6h12c0-3.33-2.67-6-6-6Z" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<input autocomplete="off" class="input" id="requester_name" maxlength="100" name="name" placeholder="กรอกชื่อของคุณ" required="" type="text"/>
+</div>
+<div class="form-group">
+<label for="requester_email">📧 อีเมลผู้ขอเพลง</label>
+<svg class="icon" fill="none" viewbox="0 0 24 24">
+<path d="M4 4h16v16H4z" fill="none" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+<path d="M4 4l8 8 8-8" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<input autocomplete="off" class="input" id="requester_email" maxlength="200" name="email" placeholder="your@email.com" required="" type="email"/>
+</div>
+<!-- Morning -->
+<div class="form-group">
+<label for="song_morning">🌅 ขอเพลงช่วงเช้า <span aria-hidden="true" class="pill" style="margin-left:6px;font-size:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:2px 8px;border-radius:999px;">ใส่ได้หลายเพลง</span></label>
+<svg class="icon" fill="none" viewbox="0 0 24 24">
+<path d="M5 12h14M12 5v14" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<input autocomplete="off" class="input" id="song_morning" maxlength="200" name="song_morning" placeholder="ชื่อเพลง, หรือ ชื่อเพลง + ศิลปิน" required="" type="text"/>
+<div class="counter" id="c_morning">0 / 200</div>
+<small class="hint">ตัวอย่าง: “แสงสุดท้าย - Bodyslam, วันหนึ่งฉันเดินเข้าป่า - Max Jenmana”</small>
+</div>
+<!-- Afternoon -->
+<div class="form-group">
+<label for="song_afternoon">🌤️ ขอเพลงช่วงกลางวัน</label>
+<svg class="icon" fill="none" viewbox="0 0 24 24">
+<path d="M12 2v4m0 12v4m10-10h-4M6 12H2m14.95-6.95-2.83 2.83M7.88 16.12l-2.83 2.83m12.02 0-2.83-2.83M7.88 7.88 5.05 5.05" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<input autocomplete="off" class="input" id="song_afternoon" maxlength="200" name="song_afternoon" placeholder="ชื่อเพลง, หรือ ชื่อเพลง + ศิลปิน" required="" type="text"/>
+<div class="counter" id="c_afternoon">0 / 200</div>
+<small class="hint">แยกหลายเพลงด้วยเครื่องหมายจุลภาค ,</small>
+</div>
+<!-- Evening -->
+<div class="form-group">
+<label for="song_evening">🌆 ขอเพลงช่วงหลังเลิกงาน</label>
+<svg class="icon" fill="none" viewbox="0 0 24 24">
+<path d="M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5Z" stroke="#111" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<input autocomplete="off" class="input" id="song_evening" maxlength="200" name="song_evening" placeholder="ชื่อเพลง, หรือ ชื่อเพลง + ศิลปิน" required="" type="text"/>
+<div class="counter" id="c_evening">0 / 200</div>
+<small class="hint">เน้นเพลงชิลล์ๆ ฟังสบายก็ได้</small>
+</div>
+</div>
+<div class="actions">
+<button id="submitButton" type="submit">ส่งคำขอ</button>
+<button aria-label="ล้างฟอร์ม" class="subtle" id="resetBtn" type="reset">ล้าง</button>
+</div>
+<div aria-live="polite" class="meta">
+<span class="pill">⏱ ใช้เวลา ~10 วินาที</span>
+<span class="pill">📄 ส่งเข้าชีท Google Sheet</span>
+</div>
+</form>
+<section aria-live="assertive" class="success" id="success-message" role="status">
+<h2>✅ ส่งคำขอเรียบร้อย!</h2>
+<p>ขอบคุณที่ร่วมคัดเพลงด้วยกัน 🎧</p>
+<div style="margin-top:14px">
+<button class="subtle" id="newReqBtn" type="button">ส่งคำขอใหม่</button>
+</div>
+</section>
+<footer>สร้างด้วย 💜 เพื่อเสียงดนตรีที่คุณเลือกเอง</footer>
+</main>
+<script>
+    (function(){
+      const form = document.getElementById('songRequestForm');
+      const success = document.getElementById('success-message');
+      const btn = document.getElementById('submitButton');
+      const newBtn = document.getElementById('newReqBtn');
+      \1
+
+
+      // If you set window.SCRIPT_URL in a separate <script> tag, use it.
+      if (window.SCRIPT_URL) {
+        form.action = window.SCRIPT_URL;
+      }
+
+
+      const fields = [
+        { el: document.getElementById('song_morning'), counter: document.getElementById('c_morning') },
+        { el: document.getElementById('song_afternoon'), counter: document.getElementById('c_afternoon') },
+        { el: document.getElementById('song_evening'), counter: document.getElementById('c_evening') },
+      ];
+
+      // live counters + basic tidy
+      fields.forEach(({el,counter})=>{
+        const update = ()=>{ counter.textContent = (el.value || '').length + ' / ' + el.maxLength; };
+        el.addEventListener('input', update);
+        el.addEventListener('blur', ()=>{ el.value = el.value.trim().replace(/\\s*,\\s*/g, ', '); update(); });
+        update();
+      });
+
+      // Submit handling
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+
+        // simple client validation
+        const invalid = fields.find(({el}) => !el.value.trim());
+        if(invalid){
+          invalid.el.focus();
+          invalid.el.scrollIntoView({behavior:'smooth',block:'center'});
+          invalid.el.setAttribute('aria-invalid','true');
+          invalid.el.style.boxShadow = '0 0 0 4px rgba(239,68,68,.35)';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'กำลังส่ง...';
+
+        const formData = new FormData(form);
+        fetch(form.action, { method:'POST', mode:'no-cors', body: formData })
+          .then(()=>{
+            form.style.display = 'none';
+            success.style.display = 'block';
+          })
+          .catch((err)=>{
+            alert('ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+            console.error(err);
+          })
+          .finally(()=>{
+            btn.disabled = false;
+            btn.textContent = 'ส่งคำขอ';
+          });
+      });
+
+      // New request / Reset
+      (newBtn||{}).onclick = () => {
+        success.style.display = 'none';
+        form.reset();
+        form.style.display = 'block';
+        fields.forEach(({el,counter})=>{ counter.textContent = '0 / ' + el.maxLength; el.style.boxShadow=''; el.removeAttribute('aria-invalid'); });
+        fields[0].el.focus();
+        window.scrollTo({top:0, behavior:'smooth'});
+      };
+      resetBtn.addEventListener('click', ()=>{
+        fields.forEach(({el,counter})=>{ counter.textContent = '0 / ' + el.maxLength; el.style.boxShadow=''; el.removeAttribute('aria-invalid'); });
+      });
+    })();
+  </script>
+</body>
+</html>
